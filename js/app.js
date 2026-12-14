@@ -448,6 +448,8 @@
     renderDenut(); renderSRI(); renderStrip(); renderSynthese();
   }
 
+  // L'écran d'ouverture se cache tout seul (CSS) ; on le retire ensuite de la page.
+  setTimeout(function () { var s = $('splash'); if (s) s.remove(); }, 1000);
   $('app-version').textContent = 'Version ' + R.APP_VERSION + ' — ' + R.APP_DATE;
   etatInitial();
   update();
