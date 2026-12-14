@@ -83,19 +83,6 @@
         <label class="field inline" id="f-jourdebut" hidden><span class="lbl">Débutée à</span><span class="inp"><span class="u pre">J</span><input data-k="denut.jourDebut" data-lim="jour" inputmode="numeric"></span><span class="err"></span></label>
         <div class="result" id="out-poids"></div>
       </div>
-
-      <div class="card">
-        <h2>Populations non couvertes <span class="muted">par ces recommandations</span></h2>
-        <div class="checks cols">
-          <label class="check"><input type="checkbox" data-k="patient.nonCouverts.diabete"> Diabète</label>
-          <label class="check"><input type="checkbox" data-k="patient.nonCouverts.hepatique"> Insuffisance hépatique</label>
-          <label class="check"><input type="checkbox" data-k="patient.nonCouverts.irc"> Insuffisance rénale chronique</label>
-          <label class="check"><input type="checkbox" data-k="patient.nonCouverts.pancreatite"> Pancréatite</label>
-          <label class="check"><input type="checkbox" data-k="patient.nonCouverts.brules"> Brûlé</label>
-          <label class="check"><input type="checkbox" data-k="patient.nonCouverts.polytrauma"> Polytraumatisé</label>
-        </div>
-        <div id="out-noncouverts"></div>
-      </div>
     </section>
 
     <!-- ============ 2. PHASE ============ -->
@@ -318,9 +305,7 @@
     <ul>
       <li>La <b>phase</b> peut être choisie manuellement (étape 2).</li>
       <li>La case <b>« Patient dénutri »</b> est cochée automatiquement mais reste modifiable.</li>
-      <li>Seuils à confirmer et modifiables : GNRI &lt; 92, CONUT ≥ 5, SRI dès 1 facteur, palier × 1,25 tous les 2 jours.</li>
-      <li>Diabète, insuffisance hépatique, IRC, pancréatite, brûlés, polytraumatisés : recommandations <b>non applicables telles quelles</b>.</li>
-    </ul>
+      <li>Seuils à confirmer et modifiables : GNRI &lt; 92, CONUT ≥ 5, SRI dès 1 facteur, palier × 1,25 tous les 2 jours.</li>    </ul>
 
     <h3>Confidentialité</h3>
     <ul>
@@ -342,8 +327,8 @@
     <p class="version" id="app-version"></p>
   </footer>
 </div>
-<script src="config/regles.js?v=5"></script>
-<script src="js/calculs.js?v=2"></script>
-<script src="js/app.js?v=5"></script>
+<script src="config/regles.js?v=6"></script>
+<script src="js/calculs.js?v=3"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>
