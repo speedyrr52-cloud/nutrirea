@@ -57,7 +57,7 @@
 
   // ---------- état initial ----------
   function etatInitial() {
-    S = { patient: { nonCouverts: {} }, phase: {}, nonNutri: {}, voie: { ci: {} }, denut: { cholUnite: 'gL', delai: 'sixMois', override: null },
+    S = { patient: {}, phase: {}, nonNutri: {}, voie: { ci: {} }, denut: { cholUnite: 'gL', delai: 'sixMois', override: null },
       sri: { facteurs: { imc: null }, ref: {}, jour: {} } };
     form.querySelectorAll('.seg[data-k]').forEach(function (seg) {
       var def = seg.getAttribute('data-def');
@@ -203,10 +203,6 @@
         : el('p', 'why', [el('b', '', 'Poids ajusté utilisé'), ' (IMC ≥ ' + R.poids.seuilObesiteIMC + ') : poids idéal = ' + R.poids.imcPoidsIdeal +
             ' × taille² = ' + n(p.poidsIdeal, 1) + ' kg ; poids ajusté = (poids réel − poids idéal) × ' + n(R.poids.coefAjustement, 2) + ' + poids idéal.'])
     ]);
-  }
-
-  function renderNonCouverts() {
-    put('out-noncouverts', res.nonCouverts.length ? alertBox('orange', 'Recommandations non applicables telles quelles à ce patient, adapter au cas par cas.') : null);
   }
 
   var RAPPELS = {
@@ -448,7 +444,7 @@
   function update() {
     res = C.calculer(S);
     syncControls();
-    renderPoids(); renderNonCouverts(); renderPhase(); renderCibles(); renderVoie(); renderNonNutri();
+    renderPoids(); renderPhase(); renderCibles(); renderVoie(); renderNonNutri();
     renderDenut(); renderSRI(); renderStrip(); renderSynthese();
   }
 
