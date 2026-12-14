@@ -24,7 +24,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 <div class="viz-root">
@@ -103,7 +103,11 @@
       <div class="card">
         <h2>Phase clinique <span class="muted">figure 4</span></h2>
         <div class="fields">
-          <label class="field"><span class="lbl">Noradrénaline</span><span class="inp"><input data-k="phase.nad" data-lim="nad" inputmode="decimal"><span class="u">µg/kg/min</span></span><span class="err"></span></label>
+          <div class="field"><span class="lbl">Noradrénaline (vitesse de la seringue)</span>
+            <span class="inp"><input data-k="phase.nadDebit" data-lim="nadMgH" inputmode="decimal" aria-label="Débit de noradrénaline">
+              <select data-k="phase.nadUnite" aria-label="Unité du débit de noradrénaline"><option value="mgh" selected>mg/h</option><option value="ugkgmin">µg/kg/min</option></select></span>
+            <span class="err"></span>
+            <span class="conv" id="nad-conv"></span></div>
         </div>
         <div class="yn-list">
           <div class="yn-row"><span>Catécholamines en augmentation ?</span><div class="seg" data-k="phase.catecholAugm" data-type="bool" data-def="false"><button type="button" data-v="true">Oui</button><button type="button" data-v="false">Non</button></div></div>
@@ -295,6 +299,7 @@
     <ul>
       <li><b>J0 = jour de l'intervention</b>, J1 = premier jour suivant.</li>
       <li>Les questions Oui/Non de la phase démarrent sur <b>« Non »</b>, sauf « gazométrie contrôlée » qui démarre sur <b>« Oui »</b>. Elles sont à vérifier pour chaque patient.</li>
+      <li>La <b>noradrénaline</b> se saisit en <b>mg/h</b> (vitesse de la seringue) : l'appli la convertit en µg/kg/min avec le <b>poids réel sec</b> (mg/h × 1000 ÷ 60 ÷ poids). On peut aussi choisir de la saisir directement en µg/kg/min.</li>
       <li>Si la <b>noradrénaline</b> n'est pas remplie, l'appli la compte à <b>0</b> et l'affiche à l'écran.</li>
       <li>Une valeur hors limites (ex. taille hors 120–230 cm) s'affiche en rouge et <b>n'est pas utilisée</b> dans les calculs.</li>
       <li>Les virgules et les points sont acceptés pour les décimales.</li>
@@ -336,8 +341,8 @@
     <p class="version" id="app-version"></p>
   </footer>
 </div>
-<script src="config/regles.js?v=3"></script>
-<script src="js/calculs.js?v=1"></script>
-<script src="js/app.js?v=3"></script>
+<script src="config/regles.js?v=4"></script>
+<script src="js/calculs.js?v=2"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>
