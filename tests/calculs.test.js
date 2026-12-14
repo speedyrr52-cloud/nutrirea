@@ -141,6 +141,27 @@ test('9b. Bornes : 0,3 = zone d\'évaluation ; 0,2 = zone ; J3 tardive ; J8 sans
   assert.strictEqual(f.manuel, true);
 });
 
+test('9c. Conversion noradrénaline mg/h → µg/kg/min (poids réel sec)', function () {
+  assert.strictEqual(C.convertirNad(1.2, 80), 0.25);     // 1,2 × 1000 / 60 / 80
+  assert.strictEqual(C.convertirNad(1, 80), 0.208);
+  assert.strictEqual(C.convertirNad(1.44, 80), 0.3);     // pile 0,3 : zone d'évaluation, pas d'instabilité
+  assert.strictEqual(C.convertirNad(1, null), null);
+});
+test('9d. Phase à partir du débit en mg/h', function () {
+  function phase(debit, poids, unite) {
+    return C.calculer({ patient: { taille: 175, poids: poids, jour: 1 }, phase: { nadDebit: debit, nadUnite: unite || 'mgh', gazoControlee: true } });
+  }
+  assert.strictEqual(phase(1.5, 80).phase.phase, 'instable');          // 0,313 µg/kg/min
+  assert.strictEqual(phase(1.44, 80).phase.zoneEvaluation, true);      // 0,3
+  var ok = phase(0.5, 80);                                              // 0,104
+  assert.strictEqual(ok.phase.phase, 'precoce');
+  assert.strictEqual(ok.nad.ugKgMin, 0.104);
+  var sansPoids = phase(1, null);
+  assert.strictEqual(sansPoids.phase.phase, null);                     // pas de proposition sans poids
+  assert.ok(/poids/.test(sansPoids.phase.mention));
+  assert.strictEqual(phase(0.25, 80, 'ugkgmin').phase.zoneEvaluation, true);
+});
+
 test('10. Délai — dénutri J4 sans nutrition → alerte ; non dénutri J4 → non ; J5 → alerte', function () {
   assert.strictEqual(C.delaiDemarrage(true, 4, false).alerte, true);
   assert.strictEqual(C.delaiDemarrage(false, 4, false).alerte, false);
