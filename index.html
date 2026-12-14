@@ -300,6 +300,7 @@
       <li><b>J0 = jour de l'intervention</b>, J1 = premier jour suivant.</li>
       <li>Les questions Oui/Non de la phase démarrent sur <b>« Non »</b>, sauf « gazométrie contrôlée » qui démarre sur <b>« Oui »</b>. Elles sont à vérifier pour chaque patient.</li>
       <li>La <b>noradrénaline</b> se saisit en <b>mg/h</b> (vitesse de la seringue) : l'appli la convertit en µg/kg/min avec le <b>poids réel sec</b> (mg/h × 1000 ÷ 60 ÷ poids). On peut aussi choisir de la saisir directement en µg/kg/min.</li>
+      <li>Seuils de noradrénaline du service : <b>zone d'évaluation de 0,3 à 0,4</b> µg/kg/min, <b>pas de nutrition au-dessus de 0,4</b> (la figure 4 HAS/SFAR donne 0,2–0,3).</li>
       <li>Si la <b>noradrénaline</b> n'est pas remplie, l'appli la compte à <b>0</b> et l'affiche à l'écran.</li>
       <li>Une valeur hors limites (ex. taille hors 120–230 cm) s'affiche en rouge et <b>n'est pas utilisée</b> dans les calculs.</li>
       <li>Les virgules et les points sont acceptés pour les décimales.</li>
@@ -341,7 +342,7 @@
     <p class="version" id="app-version"></p>
   </footer>
 </div>
-<script src="config/regles.js?v=4"></script>
+<script src="config/regles.js?v=5"></script>
 <script src="js/calculs.js?v=2"></script>
 <script src="js/app.js?v=5"></script>
 </body>
