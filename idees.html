@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NutriRéa — idées d'amélioration</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1820">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css?v=7">
+<style>
+  .viz-root { max-width: 820px; }
+  .intro p { margin: 6px 0; }
+  .groupe { margin: 26px 0 10px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+  .idee { display: flex; flex-direction: column; gap: 10px; }
+  .idee-head { display: flex; gap: 12px; align-items: baseline; }
+  .num { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); color: var(--accent); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; font-size: .9rem; }
+  .idee h2 { margin: 0; font-size: 1.02rem; }
+  .idee p { margin: 0; color: var(--text-secondary); font-size: .93rem; }
+  .reco { font-size: .72rem; font-weight: 700; background: var(--accent); color: var(--accent-ink); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .attention { font-size: .85rem; color: var(--orange); }
+  .choix { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choix .seg button { min-width: 92px; }
+  .choix .seg button.on[data-v="non"] { background: var(--rouge); color: #fff; }
+  .choix .seg button.on[data-v="discuter"] { background: var(--jaune); color: #1a1405; }
+  .idee.repondu { border-color: var(--axis); }
+  textarea { font: inherit; color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; }
+  textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .com { width: 100%; min-height: 0; padding: 8px 10px; font-size: .9rem; background: var(--page); resize: vertical; }
+  textarea.com:placeholder-shown { min-height: 38px; }
+  .bilan { position: sticky; bottom: 0; z-index: 20; background: var(--page); border-top: 1px solid var(--grid); padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); margin-top: 20px; }
+  .bilan-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .bilan .compte { color: var(--text-secondary); font-size: .9rem; margin-right: auto; }
+  #general { width: 100%; min-height: 80px; padding: 10px 12px; background: var(--page); font-size: .95rem; }
+  #msg { margin: 8px 0 0; font-size: .9rem; color: var(--accent); }
+  #msg:empty { display: none; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="img/icon-192.png" alt="" width="48" height="48">
+      <div>
+        <h1>Idées pour NutriRéa</h1>
+        <p class="sub">À valider ou non par le médecin</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="card intro">
+    <p><b>Rien de tout cela n'est encore fait</b> : ce sont des propositions pour rendre l'appli plus pratique au lit du patient.</p>
+    <p>Pour chaque idée, choisissez <b>Oui</b>, <b>Non</b> ou <b>À discuter</b>, ajoutez un commentaire si besoin, puis appuyez sur <b>« Envoyer mes réponses »</b> en bas de la page.</p>
+    <p class="muted">Les idées marquées « Recommandée » sont celles qui changeraient le plus le quotidien.</p>
+  </div>
+
+  <div id="liste"></div>
+
+  <div class="card" style="margin-top:20px">
+    <h2>Autre idée ou remarque ?</h2>
+    <textarea id="general" placeholder="Ce qui manque, ce qui gêne, une autre idée…"></textarea>
+  </div>
+
+  <div class="bilan">
+    <div class="bilan-row">
+      <span class="compte" id="compte"></span>
+      <button type="button" id="copier">Copier</button>
+      <button type="button" id="envoyer" class="btn-primary">Envoyer mes réponses</button>
+    </div>
+    <p id="msg" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var IDEES = [
+    { g: 'Les plus utiles au quotidien' },
+    { n: 1, reco: true, t: 'Des calories au débit de la pompe', d: 'Choisir le produit de nutrition entérale : l\'appli donne directement le débit en mL/h et les protéines réellement apportées, au lieu de s\'arrêter à « 1 200 kcal/j ».' },
+    { n: 2, t: 'Pareil pour la parentérale', d: 'Choisir la poche : l\'appli donne le nombre de poches ou le débit pour atteindre la cible.' },
+    { n: 3, reco: true, t: 'Comparer avec ce qui est vraiment passé', d: 'Saisir le volume réellement administré dans la journée : l\'appli affiche le % de la cible atteint et le déficit en protéines.' },
+    { n: 4, t: 'Calcul automatique du jour J', d: 'Saisir une fois la date de l\'intervention : l\'appli sait qu\'on est à J4, et la règle du délai J4 / J5 devient automatique.' },
+    { n: 5, reco: true, t: 'Fonctionner sans réseau', d: 'Après une première ouverture, l\'appli marcherait même sans wifi ni 4G (sous-sol, chambres mal couvertes).' },
+    { g: 'Plus précis sur le plan médical' },
+    { n: 6, t: 'Calorimétrie indirecte', d: 'Si le service en dispose : saisir la dépense énergétique mesurée, et la cible s\'appuie dessus au lieu des kcal/kg.' },
+    { n: 7, t: 'Autres calories cachées', d: 'Compter d\'autres sources de calories non nutritionnelles, par exemple la clévidipine (émulsion lipidique). Liste à compléter par le médecin.' },
+    { n: 8, t: 'Conversion des unités de biologie', d: 'Par exemple le phosphore en mg/dL ↔ mmol/L, comme c\'est déjà fait pour le cholestérol.' },
+    { n: 9, t: 'Liste à cocher pour le SRI', d: 'Thiamine donnée, ions corrigés, ECG fait : cochés dans l\'appli et repris dans la synthèse copiée.' },
+    { g: 'Pratique pour la visite et l\'équipe' },
+    { n: 10, t: 'Un « mode visite »', d: 'Un seul écran qui résume tout le patient en quelques secondes.' },
+    { n: 11, t: 'Synthèse imprimable ou en PDF', d: 'En plus du bouton « Copier la synthèse ».' },
+    { n: 12, t: 'Rubrique « Pourquoi ce chiffre ? »', d: 'Chaque cible expliquée avec sa source, pratique pour former les internes.' },
+    { n: 13, t: 'Historique des changements de règles', d: 'Visible dans l\'appli (ex. « v1.3 : seuils de noradrénaline modifiés »), pour que l\'équipe sache ce qui a changé.' },
+    { g: 'À discuter : confidentialité' },
+    { n: 14, t: 'Retrouver ses patients d\'un jour à l\'autre', d: 'Sans tout ressaisir : des données gardées sur le téléphone, sans nom (numéro de lit seulement), effacées automatiquement après 24 ou 48 h.',
+      attention: 'Aujourd\'hui l\'appli ne garde rien : cette idée change ce principe.' }
+  ];
+  var LABEL = { oui: 'Oui', non: 'Non', discuter: 'À discuter' };
+  var rep = {};   // n -> 'oui' | 'non' | 'discuter'
+  var com = {};   // n -> commentaire
+  var liste = document.getElementById('liste');
+
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+
+  IDEES.forEach(function (i) {
+    if (i.g) { liste.appendChild(el('h3', 'groupe', i.g)); return; }
+    var card = el('div', 'card idee'); card.style.marginBottom = '12px'; card.id = 'idee-' + i.n;
+    var head = el('div', 'idee-head');
+    head.appendChild(el('span', 'num', String(i.n)));
+    var bloc = el('div');
+    var h = el('h2', '', i.t);
+    if (i.reco) { h.appendChild(document.createTextNode(' ')); h.appendChild(el('span', 'reco', 'Recommandée')); }
+    bloc.appendChild(h);
+    bloc.appendChild(el('p', '', i.d));
+    if (i.attention) bloc.appendChild(el('p', 'attention', i.attention));
+    head.appendChild(bloc);
+    card.appendChild(head);
+    var choix = el('div', 'choix'), seg = el('div', 'seg');
+    ['oui', 'non', 'discuter'].forEach(function (v) {
+      var b = el('button', '', LABEL[v]); b.type = 'button'; b.setAttribute('data-v', v); b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        rep[i.n] = rep[i.n] === v ? undefined : v;   // re-cliquer annule
+        seg.querySelectorAll('button').forEach(function (x) { var on = x.getAttribute('data-v') === rep[i.n]; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        card.classList.toggle('repondu', !!rep[i.n]);
+        compter();
+      });
+      seg.appendChild(b);
+    });
+    choix.appendChild(seg);
+    card.appendChild(choix);
+    var t = el('textarea', 'com'); t.rows = 1; t.placeholder = 'Commentaire (facultatif)'; t.setAttribute('aria-label', 'Commentaire sur l\'idée ' + i.n);
+    t.addEventListener('input', function () { com[i.n] = t.value.trim(); });
+    card.appendChild(t);
+    liste.appendChild(card);
+  });
+
+  var total = IDEES.filter(function (i) { return i.n; }).length;
+  function compter() {
+    var nb = Object.keys(rep).filter(function (k) { return rep[k]; }).length;
+    document.getElementById('compte').textContent = nb + ' / ' + total + ' idées répondues';
+  }
+  compter();
+
+  function texte() {
+    var lignes = ['NutriRéa — réponses aux idées d\'amélioration', ''];
+    ['oui', 'non', 'discuter'].forEach(function (v) {
+      var ns = IDEES.filter(function (i) { return i.n && rep[i.n] === v; }).map(function (i) { return i.n; });
+      lignes.push(LABEL[v] + ' : ' + (ns.length ? ns.join(', ') : '—'));
+    });
+    var sans = IDEES.filter(function (i) { return i.n && !rep[i.n]; }).map(function (i) { return i.n; });
+    if (sans.length) lignes.push('Sans réponse : ' + sans.join(', '));
+    var details = IDEES.filter(function (i) { return i.n && (rep[i.n] || com[i.n]); });
+    if (details.length) {
+      lignes.push('', 'Détail :');
+      details.forEach(function (i) {
+        lignes.push(i.n + '. ' + i.t + ' → ' + (rep[i.n] ? LABEL[rep[i.n]] : 'sans réponse') + (com[i.n] ? ' — « ' + com[i.n] + ' »' : ''));
+      });
+    }
+    var g = document.getElementById('general').value.trim();
+    if (g) lignes.push('', 'Autre remarque : ' + g);
+    return lignes.join('\n');
+  }
+
+  var msg = document.getElementById('msg');
+  function copier(apres) {
+    var txt = texte();
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); msg.textContent = ok ? (apres || 'Réponses copiées : collez-les dans un SMS ou un message.') : 'Copie impossible sur cet appareil.';
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(function () { msg.textContent = apres || 'Réponses copiées : collez-les dans un SMS ou un message.'; }, fallback);
+    else fallback();
+  }
+  document.getElementById('copier').addEventListener('click', function () { copier(); });
+  document.getElementById('envoyer').addEventListener('click', function () {
+    var txt = texte();
+    if (navigator.share) {
+      navigator.share({ title: 'NutriRéa — mes réponses', text: txt }).then(function () { msg.textContent = 'Réponses envoyées.'; }, function (e) {
+        if (e && e.name === 'AbortError') return;   // envoi annulé par l'utilisateur
+        copier('Partage impossible : réponses copiées, collez-les dans un SMS ou un message.');
+      });
+    } else copier('Réponses copiées : collez-les dans un SMS, un e-mail ou un message.');
+  });
+})();
+</script>
+</body>
+</html>
