@@ -42,10 +42,7 @@ a { color: var(--accent); }
 
 .top { display: flex; gap: 16px; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
 .brand { display: flex; gap: 12px; align-items: center; }
-.logo { width: 44px; height: 44px; border-radius: 12px; background: var(--accent); position: relative; flex-shrink: 0; }
-.logo::before, .logo::after { content: ""; position: absolute; background: var(--accent-ink); border-radius: 2px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.logo::before { width: 22px; height: 7px; }
-.logo::after { width: 7px; height: 22px; }
+.logo { width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0; display: block; box-shadow: 0 0 0 1px var(--border); }
 h1 { font-size: 1.6rem; margin: 0; letter-spacing: -0.01em; }
 .sub { margin: 0; color: var(--text-secondary); font-size: .95rem; }
 
@@ -210,7 +207,7 @@ footer .version { font-size: .75rem; opacity: .7; margin-top: 10px; }
 @media (max-width: 600px) {
   .viz-root { padding: 10px 10px 32px; }
   h1 { font-size: 1.4rem; }
-  .logo { width: 38px; height: 38px; }
+  .logo { width: 42px; height: 42px; border-radius: 10px; }
   .card { padding: 14px 12px; }
   .fields { grid-template-columns: 1fr 1fr; gap: 10px; }
   .yn-row { font-size: .92rem; }
