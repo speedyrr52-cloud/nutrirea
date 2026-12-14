@@ -114,22 +114,32 @@ test('8b. CONUT cholestérol en mmol/L (3,88 mmol/L ≈ 1,50 g/L → 1 point)', 
   assert.strictEqual(C.conut(28, 1000, gl).score, 7);
 });
 
-test('9. Noradrénaline 0,35 → pas de nutrition', function () {
-  assert.strictEqual(C.proposerPhase({ nad: 0.35, jour: 1 }).phase, 'instable');
+// Seuils du service (v1.3) : zone d'évaluation 0,3–0,4 µg/kg/min, pas de nutrition > 0,4.
+// (Le cahier des charges initial testait 0,35 -> pas de nutrition et 0,25 -> zone : seuils de la figure 4, remplacés.)
+test('9. Noradrénaline 0,45 → pas de nutrition', function () {
+  assert.strictEqual(C.proposerPhase({ nad: 0.45, jour: 1 }).phase, 'instable');
 });
-test('9. Noradrénaline 0,25 → zone d\'évaluation individuelle', function () {
-  var p = C.proposerPhase({ nad: 0.25, jour: 1 });
+test('9. Noradrénaline 0,35 → zone d\'évaluation individuelle', function () {
+  var p = C.proposerPhase({ nad: 0.35, jour: 1 });
   assert.strictEqual(p.zoneEvaluation, true);
   assert.strictEqual(p.phase, 'precoce');
+});
+test('9. Noradrénaline 0,25 stable → phase précoce, hors zone d\'évaluation', function () {
+  var p = C.proposerPhase({ nad: 0.25, jour: 1 });
+  assert.strictEqual(p.phase, 'precoce');
+  assert.strictEqual(p.zoneEvaluation, false);
 });
 test('9. Noradrénaline 0,1 stable à J1 → phase précoce', function () {
   var p = C.proposerPhase({ nad: 0.1, jour: 1, gazoControlee: true });
   assert.strictEqual(p.phase, 'precoce');
   assert.strictEqual(p.zoneEvaluation, false);
 });
-test('9b. Bornes : 0,3 = zone d\'évaluation ; 0,2 = zone ; J3 tardive ; J8 sans critères tardive ; J8 extubé+mobilisé réhab', function () {
+test('9b. Bornes : 0,3 et 0,4 = zone d\'évaluation ; 0,401 = pas de nutrition ; J3 tardive ; J8 sans critères tardive ; J8 extubé+mobilisé réhab', function () {
   assert.strictEqual(C.proposerPhase({ nad: 0.3, jour: 1 }).zoneEvaluation, true);
-  assert.strictEqual(C.proposerPhase({ nad: 0.2, jour: 1 }).zoneEvaluation, true);
+  assert.strictEqual(C.proposerPhase({ nad: 0.4, jour: 1 }).zoneEvaluation, true);
+  assert.strictEqual(C.proposerPhase({ nad: 0.4, jour: 1 }).phase, 'precoce');
+  assert.strictEqual(C.proposerPhase({ nad: 0.401, jour: 1 }).phase, 'instable');
+  assert.strictEqual(C.proposerPhase({ nad: 0.299, jour: 1 }).zoneEvaluation, false);
   assert.strictEqual(C.proposerPhase({ nad: 0, jour: 3 }).phase, 'tardive');
   var j8 = C.proposerPhase({ nad: 0, jour: 8 });
   assert.strictEqual(j8.phase, 'tardive');
@@ -144,22 +154,26 @@ test('9b. Bornes : 0,3 = zone d\'évaluation ; 0,2 = zone ; J3 tardive ; J8 sans
 test('9c. Conversion noradrénaline mg/h → µg/kg/min (poids réel sec)', function () {
   assert.strictEqual(C.convertirNad(1.2, 80), 0.25);     // 1,2 × 1000 / 60 / 80
   assert.strictEqual(C.convertirNad(1, 80), 0.208);
-  assert.strictEqual(C.convertirNad(1.44, 80), 0.3);     // pile 0,3 : zone d'évaluation, pas d'instabilité
+  assert.strictEqual(C.convertirNad(1.44, 80), 0.3);     // pile 0,3 : début de la zone d'évaluation
+  assert.strictEqual(C.convertirNad(1.92, 80), 0.4);     // pile 0,4 : encore zone d'évaluation, pas d'arrêt
   assert.strictEqual(C.convertirNad(1, null), null);
 });
 test('9d. Phase à partir du débit en mg/h', function () {
   function phase(debit, poids, unite) {
     return C.calculer({ patient: { taille: 175, poids: poids, jour: 1 }, phase: { nadDebit: debit, nadUnite: unite || 'mgh', gazoControlee: true } });
   }
-  assert.strictEqual(phase(1.5, 80).phase.phase, 'instable');          // 0,313 µg/kg/min
+  assert.strictEqual(phase(2, 80).phase.phase, 'instable');            // 0,417 µg/kg/min
+  assert.strictEqual(phase(1.92, 80).phase.zoneEvaluation, true);      // 0,4
+  assert.strictEqual(phase(1.5, 80).phase.zoneEvaluation, true);       // 0,313
   assert.strictEqual(phase(1.44, 80).phase.zoneEvaluation, true);      // 0,3
+  assert.strictEqual(phase(1.2, 80).phase.zoneEvaluation, false);      // 0,25
   var ok = phase(0.5, 80);                                              // 0,104
   assert.strictEqual(ok.phase.phase, 'precoce');
   assert.strictEqual(ok.nad.ugKgMin, 0.104);
   var sansPoids = phase(1, null);
   assert.strictEqual(sansPoids.phase.phase, null);                     // pas de proposition sans poids
   assert.ok(/poids/.test(sansPoids.phase.mention));
-  assert.strictEqual(phase(0.25, 80, 'ugkgmin').phase.zoneEvaluation, true);
+  assert.strictEqual(phase(0.35, 80, 'ugkgmin').phase.zoneEvaluation, true);
 });
 
 test('10. Délai — dénutri J4 sans nutrition → alerte ; non dénutri J4 → non ; J5 → alerte', function () {
