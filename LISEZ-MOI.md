@@ -43,3 +43,6 @@ node tests/calculs.test.js
 - Plan SRI : chaque palier est plafonné à la cible maximale de la phase prévue ce jour-là (selon le jour J et l'état actuel du patient).
 - Champs Oui/Non de la phase : valeurs par défaut « non » (et « oui » pour gazométrie contrôlée) ; à vérifier à chaque patient.
 - Noradrénaline non renseignée : comptée à 0 (signalé à l'écran).
+- Noradrénaline saisie en mg/h, convertie en µg/kg/min avec le poids réel sec (mg/h × 1000 ÷ 60 ÷ poids).
+- Seuils de noradrénaline choisis par le service (v1.3) : zone d'évaluation 0,3–0,4 µg/kg/min, pas de nutrition au-dessus de 0,4
+  (la figure 4 HAS/SFAR donne 0,2–0,3 et arrêt au-dessus de 0,3 ; le test n° 9 du cahier des charges a été adapté).
