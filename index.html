@@ -24,9 +24,18 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
+<!-- Écran d'ouverture (moins d'1 seconde) : « NR », puis le cercle fait le tour, puis l'appli apparaît. -->
+<div class="splash" id="splash" aria-hidden="true">
+  <svg class="splash-mark" viewBox="0 0 200 200" width="168" height="168">
+    <circle class="splash-track" cx="100" cy="100" r="70"></circle>
+    <circle class="splash-arc" cx="100" cy="100" r="70" transform="rotate(-90 100 100)"></circle>
+    <circle class="splash-dot" cx="34.22" cy="76.06" r="6"></circle>
+    <text class="splash-nr" x="100" y="102" text-anchor="middle" dominant-baseline="central">NR</text>
+  </svg>
+</div>
 <div class="viz-root">
 
   <div class="disclaimer" role="note">Aide au calcul fondée sur les recommandations HAS/SFAR 2026. Ne remplace pas le jugement clinique.</div>
@@ -327,8 +336,8 @@
     <p class="version" id="app-version"></p>
   </footer>
 </div>
-<script src="config/regles.js?v=6"></script>
+<script src="config/regles.js?v=7"></script>
 <script src="js/calculs.js?v=3"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>
