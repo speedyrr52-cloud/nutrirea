@@ -16,7 +16,7 @@
  */
 (function (root) {
   // Version de l'appli, affichée en bas de la page : à mettre à jour à chaque modification.
-  var APP_VERSION = '1.1';
+  var APP_VERSION = '1.2';
   var APP_DATE = '14/12/2026';
 
   var REGLES = {
@@ -37,6 +37,7 @@
       poids:     { min: 25,  max: 300, unite: 'kg' },
       jour:      { min: 0,   max: 365, unite: 'jour' },
       nad:       { min: 0,   max: 10,  unite: 'µg/kg/min' },
+      nadMgH:    { min: 0,   max: 30,  unite: 'mg/h' },
       propofol:  { min: 0,   max: 100, unite: 'mL/h' },
       volume:    { min: 0,   max: 10000, unite: 'mL/j' },
       concentration: { min: 0, max: 70, unite: '%' },
@@ -49,6 +50,9 @@
 
     // ---------- Phase clinique [F4] ----------
     phase: {
+      // Noradrénaline saisie en mg/h (vitesse de la seringue) puis convertie :
+      // µg/kg/min = mg/h × 1000 / 60 / poids réel sec (kg), arrondi à 3 décimales.
+      nadDecimales: 3,
       nadMaxNutrition: 0.3,         // > 0,3 µg/kg/min -> pas de nutrition
       nadZoneEvaluation: 0.2,       // 0,2 à 0,3 -> zone d'évaluation individuelle
       precoceJourMax: 2,            // J0 à J2 (48 premières heures) -> phase aiguë précoce
