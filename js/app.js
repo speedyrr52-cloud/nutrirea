@@ -104,7 +104,16 @@
     if (t.type === 'checkbox') {
       setK(k, t.checked);
       form.querySelectorAll('input[type=checkbox][data-k="' + k + '"]').forEach(function (o) { o.checked = t.checked; });
-    } else if (t.tagName === 'SELECT') setK(k, t.value || null);
+    } else if (t.tagName === 'SELECT') {
+      setK(k, t.value || null);
+      if (k === 'phase.nadUnite') {   // changer d'unité efface le débit, pour ne pas lire des µg/kg/min comme des mg/h
+        var inp = form.querySelector('input[data-k="phase.nadDebit"]');
+        inp.setAttribute('data-lim', t.value === 'mgh' ? 'nadMgH' : 'nad');
+        inp.value = '';
+        S.phase.nadDebit = lireNombre(inp);
+        inp.focus();
+      }
+    }
     update();
   });
   form.addEventListener('click', function (e) {
@@ -143,6 +152,7 @@
   $('reset').addEventListener('click', function () {
     if (!window.confirm('Effacer toutes les saisies pour un nouveau patient ?')) return;
     form.reset();
+    form.querySelector('input[data-k="phase.nadDebit"]').setAttribute('data-lim', 'nadMgH');
     form.querySelectorAll('.bad').forEach(function (i) { i.classList.remove('bad'); });
     form.querySelectorAll('.err').forEach(function (i) { i.textContent = ''; });
     $('copy-msg').textContent = '';
@@ -164,6 +174,11 @@
       });
     });
     $('f-jourdebut').hidden = !S.denut.nutritionDebutee;
+    var conv = '';
+    if (res.nad) conv = '= ' + n(res.nad.ugKgMin, 3) + ' µg/kg/min (' + n(res.nad.mgH, 2) + ' mg/h × 1000 ÷ 60 ÷ ' + n(res.nad.poids, 1) + ' kg)';
+    else if (S.phase.nadUnite === 'mgh' && typeof S.phase.nadDebit === 'number') conv = 'Renseignez le poids (page Patient) pour convertir en µg/kg/min.';
+    $('nad-conv').textContent = conv;
+    $('nad-conv').classList.toggle('warn', !res.nad && !!conv);
     $('f-ci-autre').hidden = !S.voie.ci.autre;
     // cases automatiques modifiables
     $('chk-denutri').checked = res.denut.statut.denutri;
@@ -374,6 +389,8 @@
   function lignesSynthese() {
     var L = [], p = res.poids, c = res.cibles, s = res.denut.statut;
     L.push(['Poids de référence', p ? n(p.poidsRef, 1) + ' kg — ' + (p.methode === 'reel' ? 'poids réel sec' : 'poids ajusté') + ' (IMC ' + n(p.imc, 1) + ')' : 'non calculé', null]);
+    if (typeof res.phase.nadValeur === 'number')
+      L.push(['Noradrénaline', n(res.phase.nadValeur, 3) + ' µg/kg/min' + (res.nad ? ' (' + n(res.nad.mgH, 2) + ' mg/h, poids ' + n(res.nad.poids, 1) + ' kg)' : ''), null]);
     L.push(['Phase', res.phase.phase ? R.cibles[res.phase.phase].nom + (res.phase.manuel ? ' — choisie manuellement' : res.phase.zoneEvaluation ? ' — zone d\'évaluation individuelle' : ' — proposée') : 'non déterminée',
       res.phase.manuel ? 'Choix médical' : res.phase.source]);
     if (c && c.nutrition) {
