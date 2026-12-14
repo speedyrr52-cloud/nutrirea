@@ -40,8 +40,18 @@
     return (extube && mobilise) ? 'rehab' : 'tardive';
   }
 
+  // Noradrénaline : mg/h (seringue électrique) -> µg/kg/min avec le poids réel sec.
+  function convertirNad(mgH, poids) {
+    if (!num(mgH) || !num(poids) || poids <= 0) return null;
+    return arrondi(mgH * 1000 / 60 / poids, R.phase.nadDecimales);
+  }
+
   function proposerPhase(p) {
     p = p || {};
+    if (p.nadAConvertir && !p.force) {
+      return { phase: null, zoneEvaluation: false, motifs: [], manuel: false, nadNonRenseignee: false, source: 'Figure 4',
+        mention: 'Renseignez le poids du patient pour convertir la noradrénaline (mg/h → µg/kg/min).' };
+    }
     var nad = num(p.nad) ? p.nad : 0;
     var motifs = [];
     if (nad > R.phase.nadMaxNutrition) motifs.push('noradrénaline > ' + fr(R.phase.nadMaxNutrition) + ' µg/kg/min');
@@ -304,7 +314,17 @@
 
     // Phase
     var ph = Object.assign({}, e.phase || {}, { jour: p.jour });
+    // Débit de noradrénaline : en mg/h (converti avec le poids réel sec) ou directement en µg/kg/min.
+    out.nad = null;
+    if (ph.nadUnite === 'mgh') {
+      ph.nad = num(ph.nadDebit) ? convertirNad(ph.nadDebit, p.poids) : null;
+      ph.nadAConvertir = num(ph.nadDebit) && ph.nad === null;
+      if (ph.nad !== null) out.nad = { mgH: ph.nadDebit, poids: p.poids, ugKgMin: ph.nad };
+    } else if (ph.nadUnite === 'ugkgmin') {
+      ph.nad = num(ph.nadDebit) ? ph.nadDebit : null;
+    }
     out.phase = proposerPhase(ph);
+    out.phase.nadValeur = num(ph.nad) ? ph.nad : null;
     out.cibles = out.phase.phase ? ciblesPhase(out.phase.phase, poidsRef, p.ira) : null;
 
     // Dénutrition
@@ -379,7 +399,7 @@
   }
 
   var API = {
-    arrondi: arrondi, fr: fr, imc: imc, poidsReference: poidsReference, phaseParJour: phaseParJour, proposerPhase: proposerPhase,
+    arrondi: arrondi, fr: fr, imc: imc, convertirNad: convertirNad, poidsReference: poidsReference, phaseParJour: phaseParJour, proposerPhase: proposerPhase,
     ciblesPhase: ciblesPhase, caloriesNonNutritionnelles: caloriesNonNutritionnelles, caloriesRestantes: caloriesRestantes,
     voieAdministration: voieAdministration, CI_LABELS: CI_LABELS, lorentz: lorentz, gnri: gnri, conut: conut,
     cholesterolGL: cholesterolGL, pertePoidsPct: pertePoidsPct, criteresHAS: criteresHAS, statutDenutrition: statutDenutrition,
