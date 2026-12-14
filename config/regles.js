@@ -16,7 +16,7 @@
  */
 (function (root) {
   // Version de l'appli, affichée en bas de la page : à mettre à jour à chaque modification.
-  var APP_VERSION = '1.4';
+  var APP_VERSION = '1.5';
   var APP_DATE = '14/12/2026';
 
   var REGLES = {
