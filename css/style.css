@@ -107,10 +107,14 @@ main { display: flex; flex-direction: column; gap: 16px; }
 .inp .u { padding: 0 12px; color: var(--text-secondary); font-size: .9rem; white-space: nowrap; }
 .inp .u.pre { padding: 0 0 0 12px; font-weight: 600; color: var(--text-primary); }
 .field select { min-height: 44px; width: 100%; background: var(--page); }
+.field .inp select { width: auto; flex: 0 0 auto; }
 input.bad { color: var(--rouge); }
 .inp:has(input.bad) { border-color: var(--rouge); }
 .err { color: var(--rouge); font-size: .8rem; }
 .err:empty { display: none; }
+.conv { font-size: .88rem; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.conv.warn { color: var(--orange); }
+.conv:empty { display: none; }
 
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--page); flex-shrink: 0; }
 .seg button { border: 0; border-radius: 0; border-right: 1px solid var(--border); min-width: 64px; background: transparent; }
