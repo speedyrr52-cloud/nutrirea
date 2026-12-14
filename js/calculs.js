@@ -308,9 +308,6 @@
     out.poids = pr;
     var poidsRef = pr ? pr.poidsRef : null;
 
-    // Populations non couvertes
-    var nc = p.nonCouverts || {};
-    out.nonCouverts = Object.keys(nc).filter(function (k) { return nc[k]; });
 
     // Phase
     var ph = Object.assign({}, e.phase || {}, { jour: p.jour });
@@ -386,9 +383,7 @@
     if (out.delai.alerte) A.push({ niveau: 'rouge', texte: 'Délai dépassé : la nutrition devait démarrer au plus tard à J' + out.delai.jourMax + (out.denut.statut.denutri ? ' (patient dénutri, coûte que coûte).' : '.') });
     if (out.sri.alerteIons.alerte) A.push({ niveau: 'rouge', texte: 'Alerte SRI : ' + out.sri.alerteIons.details.filter(function (d) { return d.alerte; }).map(function (d) { return d.nom + ' ' + d.motif; }).join(' ; ') + '. Diminuer les apports ou arrêt 24–48 h.' });
     if (out.restant && out.restant.alerte === 'orange') A.push({ niveau: 'orange', texte: 'Calories non nutritionnelles au-dessus de la borne basse de la cible.' });
-    if (out.phase.zoneEvaluation && !out.phase.manuel) A.push({ niveau: 'orange', texte: out.phase.mention });
-    if (out.nonCouverts.length) A.push({ niveau: 'orange', texte: 'Recommandations non applicables telles quelles à ce patient, adapter au cas par cas.' });
-    return out;
+    if (out.phase.zoneEvaluation && !out.phase.manuel) A.push({ niveau: 'orange', texte: out.phase.mention });    return out;
   }
 
   // Nombre au format français (virgule).
