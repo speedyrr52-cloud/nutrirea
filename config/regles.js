@@ -16,7 +16,7 @@
  */
 (function (root) {
   // Version de l'appli, affichée en bas de la page : à mettre à jour à chaque modification.
-  var APP_VERSION = '1.2';
+  var APP_VERSION = '1.3';
   var APP_DATE = '14/12/2026';
 
   var REGLES = {
@@ -53,8 +53,9 @@
       // Noradrénaline saisie en mg/h (vitesse de la seringue) puis convertie :
       // µg/kg/min = mg/h × 1000 / 60 / poids réel sec (kg), arrondi à 3 décimales.
       nadDecimales: 3,
-      nadMaxNutrition: 0.3,         // > 0,3 µg/kg/min -> pas de nutrition
-      nadZoneEvaluation: 0.2,       // 0,2 à 0,3 -> zone d'évaluation individuelle
+      // [SERV] Seuils choisis par le service (la figure 4 donne 0,2–0,3 et arrêt > 0,3) :
+      nadMaxNutrition: 0.4,         // > 0,4 µg/kg/min -> pas de nutrition
+      nadZoneEvaluation: 0.3,       // 0,3 à 0,4 -> zone d'évaluation individuelle
       precoceJourMax: 2,            // J0 à J2 (48 premières heures) -> phase aiguë précoce
       tardiveJourMax: 7             // J3 à J7 -> aiguë tardive ; > J7 -> réhabilitation si critères
     },
