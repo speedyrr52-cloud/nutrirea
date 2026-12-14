@@ -207,6 +207,23 @@ footer .version { font-size: .75rem; opacity: .7; margin-top: 10px; }
 .legal h2 { font-size: .95rem; margin: 0 0 8px; color: var(--text-primary); }
 .legal p { margin: 6px 0; line-height: 1.5; }
 
+/* Écran d'ouverture animé (0,95 s au total) */
+.splash { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #143847 0%, #0a1820 60%); animation: splash-out .25s ease-in .7s forwards; }
+.splash-mark { overflow: visible; }
+.splash-track { fill: none; stroke: rgba(255, 255, 255, .13); stroke-width: 14; opacity: 0; animation: fade-in .15s ease-out .1s forwards; }
+.splash-arc { fill: none; stroke: #2ec4b6; stroke-width: 14; stroke-linecap: round;
+  stroke-dasharray: 354.3 439.9; stroke-dashoffset: 354.3; animation: draw-ring .5s cubic-bezier(.65, 0, .35, 1) .12s forwards; }
+.splash-dot { fill: #e9fffb; opacity: 0; transform-origin: 34.22px 76.06px; animation: dot-pop .16s ease-out .6s forwards; }
+.splash-nr { fill: #fff; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-weight: 700; font-size: 58px;
+  opacity: 0; transform-origin: 100px 100px; animation: nr-in .2s ease-out forwards; }
+@keyframes nr-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes draw-ring { to { stroke-dashoffset: 0; } }
+@keyframes dot-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@keyframes splash-out { to { opacity: 0; transform: scale(1.04); visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .splash { display: none; } }
+
 /* Téléphone */
 @media (max-width: 600px) {
   .viz-root { padding: 10px 10px 32px; }
