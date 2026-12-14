@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NutriRéa</title>
+<meta name="description" content="Aide au calcul des apports caloriques et protéiques en réanimation (HAS/SFAR 2026).">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1820">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NutriRéa">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NutriRéa">
+<meta property="og:title" content="NutriRéa">
+<meta property="og:description" content="Aide au calcul des apports caloriques et protéiques du patient adulte en réanimation (HAS/SFAR 2026).">
+<meta property="og:url" content="https://speedyrr52-cloud.github.io/nutrirea/">
+<meta property="og:image" content="https://speedyrr52-cloud.github.io/nutrirea/img/banner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+<div class="viz-root">
+
+  <div class="disclaimer" role="note">Aide au calcul fondée sur les recommandations HAS/SFAR 2026. Ne remplace pas le jugement clinique.</div>
+
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>NutriRéa</h1>
+        <p class="sub">Apports caloriques et protéiques du patient adulte en réanimation</p>
+      </div>
+    </div>
+    <button type="button" id="reset" class="btn-reset">Nouveau patient</button>
+  </header>
+
+  <div class="sticky">
+    <nav class="steps" id="steps" aria-label="Étapes">
+      <button type="button" data-step="patient" class="on">1. Patient</button>
+      <button type="button" data-step="phase">2. Phase</button>
+      <button type="button" data-step="calories">3. Calories</button>
+      <button type="button" data-step="denutrition">4. Dénutrition</button>
+      <button type="button" data-step="sri">5. SRI</button>
+      <button type="button" data-step="synthese">Synthèse <span class="count" id="alert-count" hidden></span></button>
+    </nav>
+    <div class="strip" id="strip" aria-live="polite"></div>
+  </div>
+
+  <div class="layout">
+  <form id="form" autocomplete="off" onsubmit="return false">
+  <main>
+
+    <!-- ============ 1. PATIENT ============ -->
+    <section class="step" data-step="patient">
+      <div class="card">
+        <h2>Patient</h2>
+        <div class="fields">
+          <div class="field">
+            <span class="lbl">Sexe</span>
+            <div class="seg big" data-k="patient.sexe" data-type="choice">
+              <button type="button" data-v="H">Homme</button>
+              <button type="button" data-v="F">Femme</button>
+            </div>
+          </div>
+          <label class="field"><span class="lbl">Âge</span><span class="inp"><input data-k="patient.age" data-lim="age" inputmode="decimal"><span class="u">ans</span></span><span class="err"></span></label>
+          <label class="field"><span class="lbl">Taille</span><span class="inp"><input data-k="patient.taille" data-lim="taille" inputmode="decimal"><span class="u">cm</span></span><span class="err"></span></label>
+          <label class="field"><span class="lbl">Poids réel sec</span><span class="inp"><input data-k="patient.poids" data-lim="poids" inputmode="decimal"><span class="u">kg</span></span><span class="err"></span></label>
+          <label class="field"><span class="lbl">Jour (J0 = intervention)</span><span class="inp"><span class="u pre">J</span><input data-k="patient.jour" data-lim="jour" inputmode="numeric"></span><span class="err"></span></label>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-k="patient.ira"> Insuffisance rénale aiguë <b>sans</b> épuration extra-rénale</label>
+          <label class="check"><input type="checkbox" data-k="patient.eerCitrate"> Épuration extra-rénale au citrate</label>
+          <label class="check"><input type="checkbox" data-k="denut.nutritionDebutee"> Nutrition déjà débutée</label>
+        </div>
+        <label class="field inline" id="f-jourdebut" hidden><span class="lbl">Débutée à</span><span class="inp"><span class="u pre">J</span><input data-k="denut.jourDebut" data-lim="jour" inputmode="numeric"></span><span class="err"></span></label>
+        <div class="result" id="out-poids"></div>
+      </div>
+
+      <div class="card">
+        <h2>Populations non couvertes <span class="muted">par ces recommandations</span></h2>
+        <div class="checks cols">
+          <label class="check"><input type="checkbox" data-k="patient.nonCouverts.diabete"> Diabète</label>
+          <label class="check"><input type="checkbox" data-k="patient.nonCouverts.hepatique"> Insuffisance hépatique</label>
+          <label class="check"><input type="checkbox" data-k="patient.nonCouverts.irc"> Insuffisance rénale chronique</label>
+          <label class="check"><input type="checkbox" data-k="patient.nonCouverts.pancreatite"> Pancréatite</label>
+          <label class="check"><input type="checkbox" data-k="patient.nonCouverts.brules"> Brûlé</label>
+          <label class="check"><input type="checkbox" data-k="patient.nonCouverts.polytrauma"> Polytraumatisé</label>
+        </div>
+        <div id="out-noncouverts"></div>
+      </div>
+    </section>
+
+    <!-- ============ 2. PHASE ============ -->
+    <section class="step" data-step="phase" hidden>
+      <div class="card">
+        <h2>Phase clinique <span class="muted">figure 4</span></h2>
+        <div class="fields">
+          <label class="field"><span class="lbl">Noradrénaline</span><span class="inp"><input data-k="phase.nad" data-lim="nad" inputmode="decimal"><span class="u">µg/kg/min</span></span><span class="err"></span></label>
+        </div>
+        <div class="yn-list">
+          <div class="yn-row"><span>Catécholamines en augmentation ?</span><div class="seg" data-k="phase.catecholAugm" data-type="bool" data-def="false"><button type="button" data-v="true">Oui</button><button type="button" data-v="false">Non</button></div></div>
+          <div class="yn-row"><span>Lactates en augmentation / hyperlactatémie non contrôlée ?</span><div class="seg" data-k="phase.lactatesAugm" data-type="bool" data-def="false"><button type="button" data-v="true">Oui</button><button type="button" data-v="false">Non</button></div></div>
+          <div class="yn-row"><span>Signes d'hypoperfusion ?</span><div class="seg" data-k="phase.hypoperfusion" data-type="bool" data-def="false"><button type="button" data-v="true">Oui</button><button type="button" data-v="false">Non</button></div></div>
+          <div class="yn-row"><span>Gazométrie contrôlée sous ventilation ?</span><div class="seg" data-k="phase.gazoControlee" data-type="bool" data-def="true"><button type="button" data-v="true">Oui</button><button type="button" data-v="false">Non</button></div></div>
+          <div class="yn-row"><span>Patient extubé ?</span><div class="seg" data-k="phase.extube" data-type="bool" data-def="false"><button type="button" data-v="true">Oui</button><button type="button" data-v="false">Non</button></div></div>
+          <div class="yn-row"><span>Mobilisé / exercice physique débuté ?</span><div class="seg" data-k="phase.mobilise" data-type="bool" data-def="false"><button type="button" data-v="true">Oui</button><button type="button" data-v="false">Non</button></div></div>
+        </div>
+        <div class="result" id="out-phase"></div>
+        <div class="field">
+          <span class="lbl">Choisir la phase manuellement</span>
+          <select data-k="phase.force">
+            <option value="">Automatique (proposition de l'appli)</option>
+            <option value="instable">Pas de nutrition (instabilité majeure)</option>
+            <option value="precoce">Phase aiguë précoce</option>
+            <option value="tardive">Phase aiguë tardive (stabilisation)</option>
+            <option value="rehab">Réhabilitation</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cibles du jour</h2>
+        <div id="out-cibles"></div>
+      </div>
+
+      <div class="card">
+        <h2>Voie d'administration</h2>
+        <p class="note">Voie entérale en priorité. Cochez une contre-indication s'il y en a une.</p>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-k="voie.ci.hemorragie"> Hémorragie digestive haute non contrôlée</label>
+          <label class="check"><input type="checkbox" data-k="voie.ci.ischemie"> Ischémie intestinale suspectée ou avérée</label>
+          <label class="check"><input type="checkbox" data-k="voie.ci.occlusion"> Occlusion intestinale</label>
+          <label class="check"><input type="checkbox" data-k="voie.ci.compartiment"> Syndrome du compartiment abdominal</label>
+          <label class="check"><input type="checkbox" data-k="voie.ci.fistule"> Fistule digestive à haut débit en l'absence d'accès distal</label>
+          <label class="check"><input type="checkbox" data-k="voie.ci.autre"> Autre contre-indication</label>
+        </div>
+        <label class="field" id="f-ci-autre" hidden><span class="lbl">Préciser</span><span class="inp"><input data-k="voie.autreTexte" data-type="text" maxlength="120"></span></label>
+        <div class="result" id="out-voie"></div>
+      </div>
+    </section>
+
+    <!-- ============ 3. CALORIES NON NUTRITIONNELLES ============ -->
+    <section class="step" data-step="calories" hidden>
+      <div class="card">
+        <h2>Calories non nutritionnelles <span class="muted">sur 24 h</span></h2>
+        <div class="fields">
+          <label class="field"><span class="lbl">Propofol</span><span class="inp"><input data-k="nonNutri.propofol" data-lim="propofol" inputmode="decimal"><span class="u">mL/h</span></span><span class="err"></span></label>
+          <label class="field"><span class="lbl">Glucosé 5 %</span><span class="inp"><input data-k="nonNutri.g5" data-lim="volume" inputmode="decimal"><span class="u">mL/j</span></span><span class="err"></span></label>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-k="patient.eerCitrate"> Épuration extra-rénale au citrate <span class="muted">(+200 kcal/24 h)</span></label>
+        </div>
+        <details class="more">
+          <summary>Options avancées</summary>
+          <div class="fields">
+            <label class="field"><span class="lbl">Dose de citrate (remplace le forfait)</span><span class="inp"><input data-k="nonNutri.citrateDose" data-lim="citrate" inputmode="decimal"><span class="u">g/j</span></span><span class="err"></span></label>
+            <label class="field"><span class="lbl">Autre soluté glucosé : volume</span><span class="inp"><input data-k="nonNutri.autreVolume" data-lim="volume" inputmode="decimal"><span class="u">mL/j</span></span><span class="err"></span></label>
+            <label class="field"><span class="lbl">Concentration</span><span class="inp"><input data-k="nonNutri.autreConc" data-lim="concentration" inputmode="decimal"><span class="u">%</span></span><span class="err"></span></label>
+          </div>
+        </details>
+        <div class="result" id="out-nonnutri"></div>
+      </div>
+    </section>
+
+    <!-- ============ 4. DÉNUTRITION ============ -->
+    <section class="step" data-step="denutrition" hidden>
+      <div class="card">
+        <h2>Biologie</h2>
+        <div class="fields">
+          <label class="field"><span class="lbl">Albumine</span><span class="inp"><input data-k="denut.albumine" data-lim="albumine" inputmode="decimal"><span class="u">g/L</span></span><span class="err"></span></label>
+          <label class="field"><span class="lbl">Lymphocytes</span><span class="inp"><input data-k="denut.lymphocytes" data-lim="lymphocytes" inputmode="decimal"><span class="u">/mm³</span></span><span class="err"></span></label>
+          <div class="field"><span class="lbl">Cholestérol total</span>
+            <span class="inp"><input data-k="denut.cholesterol" data-lim="cholesterol" inputmode="decimal" aria-label="Cholestérol total">
+              <select data-k="denut.cholUnite" aria-label="Unité du cholestérol"><option value="gL">g/L</option><option value="mmol">mmol/L</option></select></span><span class="err"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Critères HAS</h2>
+        <p class="note" id="has-ref">1 critère phénotypique + 1 critère étiologique.</p>
+        <h3>Phénotypiques</h3>
+        <div class="fields">
+          <label class="field"><span class="lbl">Poids habituel / antérieur</span><span class="inp"><input data-k="denut.poidsHabituel" data-lim="poids" inputmode="decimal"><span class="u">kg</span></span><span class="err"></span></label>
+          <div class="field"><span class="lbl">Perte survenue</span>
+            <select data-k="denut.delai">
+              <option value="unMois">en 1 mois ou moins</option>
+              <option value="sixMois" selected>en 6 mois ou moins</option>
+              <option value="habituel">depuis le poids habituel avant la maladie</option>
+            </select></div>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-k="denut.masseMusc"> <span id="lbl-muscle">Réduction quantifiée de la masse et/ou de la fonction musculaire</span></label>
+        </div>
+        <h3>Étiologiques</h3>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-k="denut.apportsReduits"> Apports réduits ≥ 50 % pendant plus d'1 semaine, ou toute réduction pendant plus de 2 semaines</label>
+          <label class="check"><input type="checkbox" data-k="denut.absorption"> Absorption réduite (maldigestion / malabsorption)</label>
+          <label class="check"><input type="checkbox" data-k="denut.agression"> Situation d'agression (pathologie aiguë, chronique évolutive ou maligne évolutive)</label>
+        </div>
+        <div class="result" id="out-has"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card"><h2>GNRI <span class="muted">Bouillanne</span></h2><div id="out-gnri"></div></div>
+        <div class="card"><h2>CONUT</h2><div id="out-conut"></div></div>
+      </div>
+
+      <div class="card">
+        <h2>Statut nutritionnel</h2>
+        <div id="out-statut"></div>
+        <label class="check strong"><input type="checkbox" id="chk-denutri"> Patient dénutri</label>
+        <button type="button" class="linkish" id="denutri-auto" hidden>Revenir au calcul automatique</button>
+        <div id="out-delai"></div>
+      </div>
+    </section>
+
+    <!-- ============ 5. SRI ============ -->
+    <section class="step" data-step="sri" hidden>
+      <div class="card">
+        <h2>Syndrome de renutrition inappropriée <span class="muted">figure 9</span></h2>
+        <h3>Facteurs de risque</h3>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="chk-sri-imc"> IMC &lt; 18,5 kg/m² <span class="muted" id="sri-imc-note"></span></label>
+          <label class="check"><input type="checkbox" data-k="sri.facteurs.perte"> Perte de poids récente (5–10 %)</label>
+          <label class="check"><input type="checkbox" data-k="sri.facteurs.ingesta"> Diminution des ingesta (50–75 %) ou jeûne prolongé</label>
+          <label class="check"><input type="checkbox" data-k="sri.facteurs.ions"> Hypokaliémie, hypophosphatémie ou hypomagnésémie</label>
+          <label class="check"><input type="checkbox" data-k="sri.facteurs.chronique"> Maladie chronique : cancer, alcoolisme chronique, malabsorption, maladie neurodégénérative, anorexie</label>
+          <label class="check"><input type="checkbox" data-k="sri.facteurs.polymed"> Polymédication</label>
+        </div>
+        <div class="result" id="out-sri"></div>
+      </div>
+
+      <div class="card" id="card-plan" hidden>
+        <h2>Plan de progression</h2>
+        <div id="out-plan"></div>
+      </div>
+
+      <div class="card">
+        <h2>Surveillance des ions</h2>
+        <p class="note">Valeurs de référence (avant nutrition) et du jour, en mmol/L.</p>
+        <div class="table-scroll">
+        <table class="tbl ions">
+          <thead><tr><th></th><th>Référence</th><th>Aujourd'hui</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Phosphore</th><td><input data-k="sri.ref.ph" data-lim="ion" inputmode="decimal" aria-label="Phosphore de référence"></td><td><input data-k="sri.jour.ph" data-lim="ion" inputmode="decimal" aria-label="Phosphore du jour"></td></tr>
+            <tr><th scope="row">Potassium</th><td><input data-k="sri.ref.k" data-lim="ion" inputmode="decimal" aria-label="Potassium de référence"></td><td><input data-k="sri.jour.k" data-lim="ion" inputmode="decimal" aria-label="Potassium du jour"></td></tr>
+            <tr><th scope="row">Magnésium</th><td><input data-k="sri.ref.mg" data-lim="ion" inputmode="decimal" aria-label="Magnésium de référence"></td><td><input data-k="sri.jour.mg" data-lim="ion" inputmode="decimal" aria-label="Magnésium du jour"></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="result" id="out-ions"></div>
+        <details class="more">
+          <summary>Manifestations du SRI</summary>
+          <ul class="list">
+            <li><b>Cardio-respiratoires :</b> arythmie, anasarque, insuffisance cardiaque gauche, insuffisance respiratoire aiguë</li>
+            <li><b>Neurologiques :</b> encéphalopathie, convulsion</li>
+            <li><b>Musculaires :</b> paresthésies, rhabdomyolyse</li>
+            <li><b>Hématologiques :</b> pancytopénie, hémolyse</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ SYNTHÈSE ============ -->
+    <section class="step" data-step="synthese" hidden>
+      <div class="card synth">
+        <div class="synth-head">
+          <h2>Synthèse</h2>
+          <button type="button" id="copy" class="btn-primary">Copier la synthèse</button>
+        </div>
+        <div id="out-synth"></div>
+        <p class="note" id="copy-msg" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <button type="button" id="prev">← Précédent</button>
+      <button type="button" id="next" class="btn-primary">Suivant →</button>
+    </div>
+  </main>
+  </form>
+
+  <aside class="info" aria-labelledby="info-titre">
+    <h2 id="info-titre"><span class="i" aria-hidden="true">i</span> À savoir</h2>
+
+    <h3>Saisie</h3>
+    <ul>
+      <li><b>J0 = jour de l'intervention</b>, J1 = premier jour suivant.</li>
+      <li>Les questions Oui/Non de la phase démarrent sur <b>« Non »</b>, sauf « gazométrie contrôlée » qui démarre sur <b>« Oui »</b>. Elles sont à vérifier pour chaque patient.</li>
+      <li>Si la <b>noradrénaline</b> n'est pas remplie, l'appli la compte à <b>0</b> et l'affiche à l'écran.</li>
+      <li>Une valeur hors limites (ex. taille hors 120–230 cm) s'affiche en rouge et <b>n'est pas utilisée</b> dans les calculs.</li>
+      <li>Les virgules et les points sont acceptés pour les décimales.</li>
+    </ul>
+
+    <h3>Calculs</h3>
+    <ul>
+      <li>Poids de référence : poids réel sec si IMC &lt; 30, <b>poids ajusté</b> si IMC ≥ 30.</li>
+      <li>Les calories non nutritionnelles (propofol, citrate, glucosé) sont <b>déduites</b> de la cible.</li>
+      <li>Dans le plan de renutrition (SRI), chaque palier est <b>plafonné à la cible de la phase</b> prévue ce jour-là. La cible du jour est la plus basse des deux.</li>
+      <li>Critères de dénutrition HAS : fiche de novembre 2021, seuils différents avant et après <b>70 ans</b>. L'albumine sert à la sévérité, pas au diagnostic.</li>
+    </ul>
+
+    <h3>Le médecin garde la main</h3>
+    <ul>
+      <li>La <b>phase</b> peut être choisie manuellement (étape 2).</li>
+      <li>La case <b>« Patient dénutri »</b> est cochée automatiquement mais reste modifiable.</li>
+      <li>Seuils à confirmer et modifiables : GNRI &lt; 92, CONUT ≥ 5, SRI dès 1 facteur, palier × 1,25 tous les 2 jours.</li>
+      <li>Diabète, insuffisance hépatique, IRC, pancréatite, brûlés, polytraumatisés : recommandations <b>non applicables telles quelles</b>.</li>
+    </ul>
+
+    <h3>Confidentialité</h3>
+    <ul>
+      <li><b>Aucune donnée n'est enregistrée ni envoyée.</b> Ne saisissez pas le nom du patient.</li>
+      <li>Tout est effacé en fermant la page ou avec <b>« Nouveau patient »</b>.</li>
+    </ul>
+  </aside>
+  </div>
+
+  <footer>
+    <section class="legal" aria-labelledby="legal-titre">
+      <h2 id="legal-titre">Avertissement et limitation de responsabilité</h2>
+      <p>NutriRéa est un outil d'aide au calcul, fourni à titre informatif et destiné exclusivement à des professionnels de santé qualifiés. Il ne constitue ni un avis médical ni une prescription, n'est pas un dispositif médical certifié (marquage CE), et ne se substitue en aucun cas au jugement clinique, à l'examen du patient ni aux protocoles de l'établissement.</p>
+      <p>Les résultats dépendent des données saisies et des règles paramétrées ; ils doivent être vérifiés par l'utilisateur avant toute décision. Les recommandations sur lesquelles repose l'outil peuvent évoluer, et aucune garantie n'est donnée quant à l'exactitude, l'exhaustivité ou la mise à jour des calculs.</p>
+      <p>Toute décision thérapeutique relève de la seule responsabilité du professionnel de santé qui la prend. Les auteurs de NutriRéa déclinent toute responsabilité pour tout dommage, direct ou indirect, résultant de l'utilisation de l'outil, d'une erreur de saisie, d'une erreur de calcul ou d'une mauvaise interprétation des résultats. En utilisant NutriRéa, vous reconnaissez avoir pris connaissance de cet avertissement et l'accepter.</p>
+    </section>
+    <p>Sources : HAS/SFAR 2026 « Nutrition clinique de l'adulte en phase périopératoire et en soins critiques » (figures 4 et 9) ; HAS, Diagnostic de la dénutrition de l'enfant et de l'adulte, novembre 2019 ; HAS, Diagnostic de la dénutrition chez la personne de 70 ans et plus, novembre 2021 ; GNRI (Bouillanne 2005) ; CONUT (Ignacio de Ulíbarri 2005) ; règles de service.</p>
+    <p>Aucune donnée n'est enregistrée ni envoyée : tout est calculé sur cet appareil et effacé à la fermeture de la page.</p>
+    <p class="version" id="app-version"></p>
+  </footer>
+</div>
+<script src="config/regles.js?v=2"></script>
+<script src="js/calculs.js?v=1"></script>
+<script src="js/app.js?v=3"></script>
+</body>
+</html>
